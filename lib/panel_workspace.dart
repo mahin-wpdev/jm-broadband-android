@@ -5,6 +5,7 @@ import 'admin_recharge_page.dart';
 import 'admin_customer_pages.dart';
 import 'admin_onu_page.dart';
 import 'support_tickets_page.dart';
+import 'payment_collections_page.dart';
 
 /// Actual read-only Panel data. The client never supplies an actor/customer ID.
 class PanelWorkspace extends StatefulWidget {
@@ -17,6 +18,8 @@ class PanelWorkspace extends StatefulWidget {
   final String trafficHistoryKey;
   final Future<Map<String, dynamic>> Function(String query) searchRecharge;
   final Future<Map<String, dynamic>> Function(String query) searchCustomers;
+  final Future<Map<String, dynamic>> Function(String filter) loadCollections;
+  final Future<Map<String, dynamic>> Function(Map<String, dynamic> input) createCollection;
   final Future<Map<String, dynamic>> Function(String query, String filter)
       loadAdminOnus;
   final Future<Map<String, dynamic>> Function(Map<String, dynamic> input)
@@ -54,6 +57,8 @@ class PanelWorkspace extends StatefulWidget {
     required this.trafficHistoryKey,
     required this.searchRecharge,
     required this.searchCustomers,
+    required this.loadCollections,
+    required this.createCollection,
     required this.loadAdminOnus,
     required this.assignOnu,
     required this.unassignOnu,
@@ -328,7 +333,12 @@ class _PanelWorkspaceState extends State<PanelWorkspace> {
               if (index >= 0) change(index);
             },
             showAdminInventory:
-                widget.role == 'admin' || widget.role == 'superadmin'),
+                widget.role == 'admin' || widget.role == 'superadmin',
+            showCollections: widget.role == 'admin' || widget.role == 'superadmin' || widget.role == 'reseller',
+            role: widget.role,
+            loadCollections: widget.loadCollections,
+            createCollection: widget.createCollection,
+            searchCustomers: widget.searchCustomers),
         'recharge' => AdminRechargePage(
             search: widget.searchRecharge,
             options: widget.rechargeOptions,
@@ -1631,11 +1641,21 @@ class _MorePage extends StatelessWidget {
   final List<_Page> otherPages;
   final ValueChanged<String> onSelect;
   final bool showAdminInventory;
+  final bool showCollections;
+  final String role;
+  final Future<Map<String, dynamic>> Function(String filter) loadCollections;
+  final Future<Map<String, dynamic>> Function(Map<String, dynamic> input) createCollection;
+  final Future<Map<String, dynamic>> Function(String query) searchCustomers;
   const _MorePage(
       {required this.load,
       required this.otherPages,
       required this.onSelect,
-      required this.showAdminInventory});
+      required this.showAdminInventory,
+      required this.showCollections,
+      required this.role,
+      required this.loadCollections,
+      required this.createCollection,
+      required this.searchCustomers});
 
   @override
   Widget build(BuildContext context) => ListView(
@@ -1650,6 +1670,17 @@ class _MorePage extends StatelessWidget {
                     title: Text(p.title),
                     trailing: const Icon(Icons.chevron_right_rounded),
                     onTap: () => onSelect(p.section))),
+          if (showCollections)
+            Card(child: ListTile(
+              leading: const Icon(Icons.payments_outlined),
+              title: const Text('Payment collections'),
+              subtitle: const Text('Admin / reseller collection records'),
+              trailing: const Icon(Icons.chevron_right),
+              onTap: () => Navigator.of(context).push(MaterialPageRoute<void>(
+                builder: (_) => PaymentCollectionsPage(role: role, load: loadCollections,
+                  create: createCollection, searchCustomers: searchCustomers),
+              )),
+            )),
           if (showAdminInventory)
             for (final entry in const [
               _Page('Plans', 'plans', Icons.wifi_outlined),
