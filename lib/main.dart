@@ -592,6 +592,10 @@ class RoleDashboard extends StatelessWidget {
         final response = await api.request('payment-collections', query: {'filter': filter});
         return Map<String, dynamic>.from(response['data'] as Map);
       },
+      loadSmsLogs: (filter) async {
+        final response = await api.request('mobile-data', query: {'section': 'sms', 'filter': filter});
+        return Map<String, dynamic>.from(response['data'] as Map);
+      },
       createCollection: (input) async {
         final response = await api.request('payment-collection-create', body: input);
         return Map<String, dynamic>.from(response['data'] as Map);
