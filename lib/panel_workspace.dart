@@ -6,6 +6,7 @@ import 'admin_customer_pages.dart';
 import 'admin_onu_page.dart';
 import 'support_tickets_page.dart';
 import 'payment_collections_page.dart';
+import 'message_logs_page.dart';
 
 /// Actual read-only Panel data. The client never supplies an actor/customer ID.
 class PanelWorkspace extends StatefulWidget {
@@ -20,6 +21,7 @@ class PanelWorkspace extends StatefulWidget {
   final Future<Map<String, dynamic>> Function(String query) searchCustomers;
   final Future<Map<String, dynamic>> Function(String filter) loadCollections;
   final Future<Map<String, dynamic>> Function(Map<String, dynamic> input) createCollection;
+  final Future<Map<String, dynamic>> Function(String filter) loadSmsLogs;
   final Future<Map<String, dynamic>> Function(String query, String filter)
       loadAdminOnus;
   final Future<Map<String, dynamic>> Function(Map<String, dynamic> input)
@@ -59,6 +61,7 @@ class PanelWorkspace extends StatefulWidget {
     required this.searchCustomers,
     required this.loadCollections,
     required this.createCollection,
+    required this.loadSmsLogs,
     required this.loadAdminOnus,
     required this.assignOnu,
     required this.unassignOnu,
@@ -338,7 +341,8 @@ class _PanelWorkspaceState extends State<PanelWorkspace> {
             role: widget.role,
             loadCollections: widget.loadCollections,
             createCollection: widget.createCollection,
-            searchCustomers: widget.searchCustomers),
+            searchCustomers: widget.searchCustomers,
+            loadSmsLogs: widget.loadSmsLogs),
         'recharge' => AdminRechargePage(
             search: widget.searchRecharge,
             options: widget.rechargeOptions,
@@ -1646,6 +1650,7 @@ class _MorePage extends StatelessWidget {
   final Future<Map<String, dynamic>> Function(String filter) loadCollections;
   final Future<Map<String, dynamic>> Function(Map<String, dynamic> input) createCollection;
   final Future<Map<String, dynamic>> Function(String query) searchCustomers;
+  final Future<Map<String, dynamic>> Function(String filter) loadSmsLogs;
   const _MorePage(
       {required this.load,
       required this.otherPages,
@@ -1655,7 +1660,8 @@ class _MorePage extends StatelessWidget {
       required this.role,
       required this.loadCollections,
       required this.createCollection,
-      required this.searchCustomers});
+      required this.searchCustomers,
+      required this.loadSmsLogs});
 
   @override
   Widget build(BuildContext context) => ListView(
@@ -1679,6 +1685,16 @@ class _MorePage extends StatelessWidget {
               onTap: () => Navigator.of(context).push(MaterialPageRoute<void>(
                 builder: (_) => PaymentCollectionsPage(role: role, load: loadCollections,
                   create: createCollection, searchCustomers: searchCustomers),
+              )),
+            )),
+          if (showCollections)
+            Card(child: ListTile(
+              leading: const Icon(Icons.sms_outlined),
+              title: const Text('SMS logs'),
+              subtitle: const Text('Admin / reseller messages'),
+              trailing: const Icon(Icons.chevron_right),
+              onTap: () => Navigator.of(context).push(MaterialPageRoute<void>(
+                builder: (_) => MessageLogsPage(role: role, load: loadSmsLogs),
               )),
             )),
           if (showAdminInventory)
