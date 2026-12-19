@@ -162,6 +162,7 @@ Future<void> showRole(WidgetTester tester, String role) async {
       recharge: (_) async => {'invoice': 'INV-TEST'},
       loadTraffic: fakeTraffic,
       trafficHistoryKey: 'widget-test-$role',
+      heartbeat: () async {},
       onLogout: () async {},
       onCheckForUpdates: () async => false,
     ),

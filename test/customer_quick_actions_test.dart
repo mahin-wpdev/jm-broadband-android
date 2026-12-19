@@ -61,6 +61,7 @@ PanelWorkspace workspace() => PanelWorkspace(
         'upload_bps': 0
       },
       trafficHistoryKey: 'quick-action-test',
+      heartbeat: () async {},
       onLogout: () async {},
       onCheckForUpdates: () async => false,
     );
