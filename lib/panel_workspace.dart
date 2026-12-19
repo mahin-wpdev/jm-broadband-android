@@ -42,6 +42,7 @@ class PanelWorkspace extends StatefulWidget {
   final Future<Map<String, dynamic>> Function(Map<String, dynamic> request)
       recharge;
   final Future<void> Function() onLogout;
+  final Future<void> Function() heartbeat;
   final Future<bool> Function() onCheckForUpdates;
 
   const PanelWorkspace({
@@ -70,6 +71,7 @@ class PanelWorkspace extends StatefulWidget {
     required this.rechargePreview,
     required this.recharge,
     required this.onLogout,
+    required this.heartbeat,
     required this.onCheckForUpdates,
   });
 
@@ -83,6 +85,7 @@ class _PanelWorkspaceState extends State<PanelWorkspace> {
   final customerSearch = TextEditingController();
   Timer? customerDebounce;
   Timer? ticketAlertTimer;
+  Timer? presenceTimer;
   int unreadAlerts = 0;
   bool alertsInitialized = false;
   bool alertsFetching = false;
@@ -136,6 +139,18 @@ class _PanelWorkspaceState extends State<PanelWorkspace> {
   void initState() {
     super.initState();
     pending = widget.load('home');
+    if (widget.role == 'admin' ||
+        widget.role == 'superadmin' ||
+        widget.role == 'reseller') {
+      presenceTimer = Timer.periodic(const Duration(minutes: 1), (_) async {
+        if (!mounted) return;
+        try {
+          await widget.heartbeat();
+        } catch (_) {
+          // Presence is best-effort; a temporary outage must not interrupt the app.
+        }
+      });
+    }
     if (widget.role == 'customer' ||
         widget.role == 'admin' ||
         widget.role == 'superadmin') {
@@ -149,6 +164,7 @@ class _PanelWorkspaceState extends State<PanelWorkspace> {
   void dispose() {
     customerDebounce?.cancel();
     ticketAlertTimer?.cancel();
+    presenceTimer?.cancel();
     customerSearch.dispose();
     super.dispose();
   }
