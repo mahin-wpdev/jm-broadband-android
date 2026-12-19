@@ -678,6 +678,9 @@ class RoleDashboard extends StatelessWidget {
       },
       trafficHistoryKey: 'arivo:traffic:${api.endpoint}:${user['role']}:'
           '${user['id'] ?? user['username']}',
+      heartbeat: () async {
+        await api.me();
+      },
       onCheckForUpdates: onCheckForUpdates,
       onLogout: () async {
         try {
